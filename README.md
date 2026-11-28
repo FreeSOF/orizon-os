@@ -30,9 +30,9 @@ Options (environment variables):
 
 Notes for Debian 12: the login screen (SDDM 0.19) itself runs on X11 — that is normal, the desktop after the login is Wayland. The Ubuntu font is in Debian's `non-free` component; when it is not available, Noto Sans is used.
 ## 📝 Some screenshots?
-![Orizon1](https://i.postimg.cc/Gm7r97dY/67.png)
-![Orizon2](https://i.postimg.cc/Qd4sV4hp/gazan.png)
-![Orizon3](https://i.postimg.cc/Jz6mt6MN/sixseven.png)
+![Orizon1](https://i.postimg.cc/L88VxdFR/1.png)
+![Orizon2](https://i.postimg.cc/QddqfLZj/2.png)
+![Orizon3](https://i.postimg.cc/P55MSGnf/3.png)
 
 *PUBLIC BETA. THIS PROJECT MAY BE UNSTABLE. ALL IS SUBJECT TO CHANGE.*
 
