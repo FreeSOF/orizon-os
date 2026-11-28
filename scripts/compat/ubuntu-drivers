@@ -1,0 +1,37 @@
+#!/bin/bash
+# ubuntu-drivers for Debian 12 (ORIZON): the same two everyday commands.
+#   ubuntu-drivers devices       what graphics hardware there is and which driver package fits
+#   ubuntu-drivers autoinstall   install the NVIDIA driver of Debian (needs the "non-free" component)
+# (alias: "ubuntu-drivers install")
+cmd="${1:-devices}"
+gpus="$(lspci -nn 2>/dev/null | grep -Ei 'vga|3d controller|display controller')"
+nvidia="$(printf '%s\n' "$gpus" | grep -i nvidia)"
+
+case "$cmd" in
+    devices|list)
+        if [ -z "$gpus" ]; then echo "No graphics devices found (is pciutils installed?)"; exit 0; fi
+        printf '%s\n' "$gpus" | sed 's/^/== /'
+        if [ -n "$nvidia" ]; then
+            echo "driver   : nvidia-driver - Debian non-free - recommended"
+            echo "install  : sudo ubuntu-drivers autoinstall"
+        else
+            echo "No proprietary driver is needed (the open drivers in the kernel / Mesa are used)."
+        fi
+        ;;
+    autoinstall|install)
+        if [ -z "$nvidia" ]; then echo "No NVIDIA graphics card found - nothing to install."; exit 0; fi
+        [ "$EUID" -ne 0 ] && exec sudo "$0" "$@"
+        # the driver lives in "non-free"; the sources are not changed behind your back
+        if ! grep -REqs '^(deb .*|Components:.*)non-free( |$)' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null; then
+            echo "The NVIDIA driver is in Debian's \"non-free\" component, which is not enabled."
+            echo "Enable it (adds contrib non-free non-free-firmware to the Debian lines) and run this again:"
+            echo "  sudo sed -i -E '/^deb .*bookworm/ s/ main( contrib)?( non-free)?( non-free-firmware)?\$/ main contrib non-free non-free-firmware/' /etc/apt/sources.list && sudo apt update"
+            exit 1
+        fi
+        export DEBIAN_FRONTEND=noninteractive
+        apt-get update && apt-get install -y "linux-headers-$(dpkg --print-architecture)" nvidia-driver firmware-misc-nonfree \
+            && echo "Done. Reboot to start using the NVIDIA driver."
+        ;;
+    *)
+        echo "Usage: ubuntu-drivers [devices|autoinstall]"; exit 1 ;;
+esac

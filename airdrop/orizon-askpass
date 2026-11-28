@@ -1,0 +1,7 @@
+#!/bin/sh
+# orizon-askpass — the password window for  sudo -A  (used by orizon-asroot). Prints the typed password.
+T="ORIZON"
+M="$(printf '%s' "${LANG:-}" | grep -qi '^ru' && echo 'Введите пароль для установки / настройки AirDrop' || echo 'Enter your password to set up AirDrop')"
+if command -v kdialog >/dev/null 2>&1; then exec kdialog --title "$T" --password "$M"; fi
+if command -v zenity  >/dev/null 2>&1; then exec zenity --title "$T" --password; fi
+exit 1

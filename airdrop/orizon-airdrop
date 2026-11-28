@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+orizon-airdrop — AirDrop for the ORIZON tray.
+
+    orizon-airdrop status                 what is available and why not (JSON)
+    orizon-airdrop scan [seconds]         Apple devices that are ready to receive (JSON)
+    orizon-airdrop send ID FILE...        send files to a device from `scan` (JSON)
+    orizon-airdrop receive start|stop     receive in the background (files go to Downloads)
+
+AirDrop is not an ordinary network protocol: Apple devices talk over AWDL, a special mode of the Wi-Fi chip. Linux
+gets it from OWL, which needs an adapter that can run in monitor mode; it then makes the interface awdl0. Nothing is
+sent over the normal network. The Apple device must be set to AirDrop -> Everyone (10 minutes).
+
+Built on the AirDrop client "OpenDrop" (GPL-3.0, https://github.com/seemoo-lab/opendrop) and OWL (GPL-3.0).
+"""
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+IFACE = os.environ.get("ORIZON_AIRDROP_IFACE", "awdl0")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"), "orizon")
+PIDFILE = os.path.join(CACHE, "airdrop-receive.pid")
+LOGFILE = os.path.join(CACHE, "airdrop-receive.log")
+REPORT = os.path.join(HOME, ".opendrop", "discover.last.json")
+
+
+def out(obj, code=0):
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n")
+    sys.exit(code)
+
+
+def run(cmd, timeout=5):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout).stdout
+    except Exception:
+        return ""
+
+
+def client_bin():
+    for p in ("/opt/orizon-airdrop/bin/opendrop", shutil.which("opendrop")):
+        if p and os.access(p, os.X_OK):
+            return p
+    return ""
+
+
+def owl_bin():
+    return shutil.which("owl") or ""
+
+
+def download_dir():
+    try:
+        with open(os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), "user-dirs.dirs"), encoding="utf-8") as f:
+            for line in f:
+                m = re.match(r'^XDG_DOWNLOAD_DIR="?([^"\n]*)"?', line.strip())
+                if m:
+                    return m.group(1).replace("$HOME", HOME)
+    except OSError:
+        pass
+    return os.path.join(HOME, "Downloads")
+
+
+def adapters():
+    """Wi-Fi adapters and whether each can run in monitor mode (what AirDrop needs); the one that carries the internet is marked"""
+    route = run(["ip", "route", "show", "default"])
+    online = set(re.findall(r"dev (\S+)", route))
+    res = []
+    txt = run(["iw", "dev"])
+    for block in re.split(r"(?m)^phy#", txt)[1:]:
+        phy = block.split("\n", 1)[0].strip()
+        ifaces = re.findall(r"Interface (\S+)", block)
+        info = run(["iw", "phy", "phy" + phy, "info"], timeout=8)
+        monitor = bool(re.search(r"Supported interface modes:(?:\s*\*\s*\S+)*?\s*\*\s*monitor", info))
+        for i in ifaces:
+            res.append({"iface": i, "monitor": monitor, "online": i in online})
+    return res
+
+
+def owl_running():
+    return subprocess.run(["pgrep", "-x", "owl"], capture_output=True).returncode == 0
+
+
+def receive_pid():
+    try:
+        pid = int(open(PIDFILE).read().strip())
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            if b"opendrop" in f.read():
+                return pid
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def status():
+    c = client_bin()
+    awdl = os.path.exists("/sys/class/net/" + IFACE)
+    ads = adapters()
+    cands = [a for a in ads if a["monitor"]]
+    free = [a for a in cands if not a["online"]]
+    reason = ""
+    if not c:
+        reason = "not-installed"
+    elif not owl_bin():
+        reason = "no-owl"
+    elif not awdl:
+        reason = "no-adapter" if not cands else ("need-start" if free else "only-online-adapter")
+    return {"installed": bool(c), "owl_installed": bool(owl_bin()), "awdl": awdl, "owl": owl_running(), "receiving": receive_pid() > 0,
+            "download_dir": download_dir(), "adapters": ads, "free_adapters": [a["iface"] for a in free],
+            "available": bool(c) and awdl, "reason": reason}
+
+
+def cmd_scan(seconds):
+    st = status()
+    if not st["available"]:
+        out({"devices": [], "error": st["reason"]})
+    try:
+        os.remove(REPORT)
+    except OSError:
+        pass
+    p = subprocess.Popen([client_bin(), "find", "-i", IFACE], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    time.sleep(max(2.0, seconds))
+    p.send_signal(signal.SIGINT)
+    try:
+        p.communicate(timeout=6)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
+    devices = []
+    try:
+        with open(REPORT, encoding="utf-8") as f:
+            for d in json.load(f):
+                if d.get("discoverable") and d.get("name"):
+                    devices.append({"id": d.get("id", ""), "name": d["name"]})
+    except (OSError, ValueError):
+        pass
+    out({"devices": devices})
+
+
+def cmd_send(dev_id, files):
+    st = status()
+    if not st["available"]:
+        out({"ok": False, "error": st["reason"], "results": []}, 1)
+    results = []
+    for f in files:
+        if not os.path.isfile(f):
+            results.append({"file": f, "ok": False, "message": "not a file"})
+            continue
+        try:
+            r = subprocess.run([client_bin(), "send", "-r", dev_id, "-f", f, "-i", IFACE], capture_output=True, text=True, timeout=600)
+            text = (r.stdout or "") + (r.stderr or "")
+        except subprocess.TimeoutExpired:
+            results.append({"file": f, "ok": False, "message": "timeout"})
+            continue
+        if "Uploading has been successful" in text:
+            results.append({"file": f, "ok": True, "message": ""})
+        elif "declined" in text:
+            results.append({"file": f, "ok": False, "message": "declined"})
+        else:
+            lines = [l for l in text.splitlines() if l.strip()]
+            results.append({"file": f, "ok": False, "message": lines[-1] if lines else "failed"})
+    out({"ok": bool(results) and all(x["ok"] for x in results), "results": results})
+
+
+def cmd_receive(action):
+    if action == "stop":
+        pid = receive_pid()
+        if pid:
+            try:
+                os.kill(pid, signal.SIGINT)
+            except OSError:
+                pass
+        out({"receiving": False})
+    if action == "start":
+        st = status()
+        if not st["available"]:
+            out({"receiving": False, "error": st["reason"]}, 1)
+        if receive_pid():
+            out({"receiving": True})
+        os.makedirs(CACHE, exist_ok=True)
+        log = open(LOGFILE, "ab")
+        p = subprocess.Popen([client_bin(), "receive", "-i", IFACE], cwd=download_dir(), stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+        with open(PIDFILE, "w") as f:
+            f.write(str(p.pid))
+        time.sleep(1.0)
+        out({"receiving": p.poll() is None})
+    out({"error": "usage"}, 2)
+
+
+def main(argv):
+    if not argv:
+        out({"error": "usage: orizon-airdrop status|scan|send|receive"}, 2)
+    c = argv[0]
+    if c == "status":
+        out(status())
+    elif c == "scan":
+        cmd_scan(float(argv[1]) if len(argv) > 1 else 6.0)
+    elif c == "send" and len(argv) >= 3:
+        cmd_send(argv[1], argv[2:])
+    elif c == "receive" and len(argv) >= 2:
+        cmd_receive(argv[1])
+    out({"error": "usage"}, 2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

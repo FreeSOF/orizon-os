@@ -1,40 +1,126 @@
 #!/usr/bin/plymouth
 
 # ORIZON Plymouth Boot Theme — чёрный фон, белый лого по центру, Powered by freeSOF снизу
+# + экран "Please remove the installation media, then press ENTER"
+#   (показывается при любом message / ask-question от plymouth, например в конце
+#    установки с .iso; в режимах shutdown/reboot добавляется значок извлечения диска)
 
 Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
 Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
 
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
 # Белый лого по центру
 logo_image = Image("orizon-logo.png");
 logo_sprite = Sprite(logo_image);
-logo_sprite.SetX(Window.GetWidth()  / 2 - logo_image.GetWidth()  / 2);
-logo_sprite.SetY(Window.GetHeight() / 2 - logo_image.GetHeight() / 2 - 30);
+logo_x = screen_w / 2 - logo_image.GetWidth() / 2;
+logo_y_normal = screen_h / 2 - logo_image.GetHeight() / 2 - 30;
+logo_y_prompt = screen_h / 2 - logo_image.GetHeight() / 2 - 100;
+logo_sprite.SetX(logo_x);
+logo_sprite.SetY(logo_y_normal);
 logo_sprite.SetOpacity(1);
 
 # Прогресс-бар тонкий под лого
 bar_width  = 200;
 bar_height = 2;
-bar_x = Window.GetWidth()  / 2 - bar_width / 2;
-bar_y = Window.GetHeight() / 2 + logo_image.GetHeight() / 2 + 16;
+bar_x = screen_w / 2 - bar_width / 2;
+bar_y = screen_h / 2 + logo_image.GetHeight() / 2 + 16;
 
 progress = 0.0;
 bar_fg_sprite = Sprite();
 bar_fg_sprite.SetX(bar_x);
 bar_fg_sprite.SetY(bar_y);
 
+# Значок извлечения диска и текст сообщения
+eject_image  = Image("eject.png");
+eject_sprite = Sprite(eject_image);
+eject_sprite.SetX(screen_w / 2 - eject_image.GetWidth() / 2);
+eject_sprite.SetY(screen_h / 2 + 4);
+eject_sprite.SetOpacity(0);
+
+msg_sprite = Sprite();
+msg_sprite.SetOpacity(0);
+
+prompt_active = 0;   # 1 пока на экране сообщение / вопрос
+pulse = 0.0;
+
+fun is_shutdown_mode() {
+    mode = Plymouth.GetMode();
+    if (mode == "shutdown") return 1;
+    if (mode == "reboot") return 1;
+    return 0;
+}
+
+fun show_prompt(text) {
+    prompt_active = 1;
+    msg_image = Image.Text(text, 1.0, 1.0, 1.0, 1.0, "Sans 14");
+    msg_sprite.SetImage(msg_image);
+    msg_sprite.SetX(screen_w / 2 - msg_image.GetWidth() / 2);
+    if (is_shutdown_mode()) {
+        # лого выше, под ним значок и текст
+        logo_sprite.SetY(logo_y_prompt);
+        eject_sprite.SetOpacity(1);
+        msg_sprite.SetY(screen_h / 2 + eject_image.GetHeight() + 24);
+    } else {
+        logo_sprite.SetY(logo_y_normal);
+        eject_sprite.SetOpacity(0);
+        msg_sprite.SetY(bar_y + 28);
+    }
+    msg_sprite.SetOpacity(1);
+    bar_fg_sprite.SetOpacity(0);
+}
+
+fun hide_prompt() {
+    prompt_active = 0;
+    logo_sprite.SetY(logo_y_normal);
+    eject_sprite.SetOpacity(0);
+    msg_sprite.SetOpacity(0);
+    bar_fg_sprite.SetOpacity(1);
+}
+
 fun refresh_callback() {
-    progress = Math.Min(progress + 0.006, 1.0);
-    bar_w = Math.Int(bar_width * progress);
-    if (bar_w >= 1) {
-        bar_image = Image(bar_w, bar_height);
-        bar_fg_sprite.SetImage(bar_image);
+    if (prompt_active) {
+        # плавное «дыхание» значка, пока ждём ENTER
+        pulse = pulse + 0.04;
+        if (pulse > 6.2832) pulse = pulse - 6.2832;
+        if (is_shutdown_mode()) eject_sprite.SetOpacity(0.65 + 0.35 * Math.Cos(pulse));
+    } else {
+        progress = Math.Min(progress + 0.006, 1.0);
+        bar_w = Math.Int(bar_width * progress);
+        if (bar_w >= 1) {
+            bar_image = Image(bar_w, bar_height);
+            bar_fg_sprite.SetImage(bar_image);
+        }
     }
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
+# Сообщения от plymouth (plymouth message --text="...")
+fun display_message_callback(text) {
+    show_prompt(text);
+}
+fun hide_message_callback(text) {
+    hide_prompt();
+}
+Plymouth.SetDisplayMessageFunction(display_message_callback);
+Plymouth.SetHideMessageFunction(hide_message_callback);
+
+# Вопрос с ожиданием ENTER (plymouth ask-question --prompt="...")
+# Ввод пользователя plymouthd обрабатывает сам; ENTER завершает вопрос.
+fun display_question_callback(prompt, entry) {
+    show_prompt(prompt);
+}
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+# Возврат к обычному экрану
+fun display_normal_callback() {
+    hide_prompt();
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
 # "Powered by freeSOF" внизу по центру
-powered_image = Image.Text("Powered by freeSOF", 0.6, 0.6, 0.6, 0.7, "Ubuntu 10");
+powered_image = Image.Text("Powered by freeSOF", 0.6, 0.6, 0.6, 0.7, "Sans 10");
 powered_sprite = Sprite(powered_image);
-powered_sprite.SetX(Window.GetWidth()  / 2 - powered_image.GetWidth()  / 2);
-powered_sprite.SetY(Window.GetHeight() - 36);
+powered_sprite.SetX(screen_w / 2 - powered_image.GetWidth() / 2);
+powered_sprite.SetY(screen_h - 36);

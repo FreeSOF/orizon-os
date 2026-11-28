@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <group name="General">
+        <!-- Text size in px; 0 = automatic (follows the panel height) -->
+        <entry name="fontSize" type="Int">
+            <default>0</default>
+        </entry>
+        <!-- Font family; empty = system default -->
+        <entry name="fontFamily" type="String">
+            <default></default>
+        </entry>
+        <entry name="fontBold" type="Bool">
+            <default>false</default>
+        </entry>
+        <!-- Language code length on the panel: 3 (РУС / ENG) or 2 (RU / EN) -->
+        <entry name="codeLength" type="Int">
+            <default>3</default>
+        </entry>
+        <!-- Second line with the layout code (RU / US), like Windows 11; off by default: just the three letters -->
+        <entry name="showSecondLine" type="Bool">
+            <default>false</default>
+        </entry>
+    </group>
+</kcfg>

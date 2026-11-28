@@ -1,0 +1,17 @@
+#!/bin/bash
+# orizon-owl start IFACE | stop | status — runs OWL (AWDL) on an adapter that can do monitor mode; this makes awdl0
+set -e
+case "${1:-}" in
+  start)
+    [ "$(id -u)" = 0 ] || { echo "Run as root: orizon-asroot orizon-owl start wlan1"; exit 1; }
+    iface="${2:-}"; [ -n "$iface" ] || { echo "Which adapter? e.g. orizon-owl start wlan1  (see: iw dev)"; exit 1; }
+    command -v owl >/dev/null || { echo "OWL is not installed: run orizon-airdrop-setup"; exit 1; }
+    [ -e /sys/class/net/"$iface" ] || { echo "No such interface: $iface"; exit 1; }
+    pkill -x owl 2>/dev/null || true
+    nohup owl -i "$iface" -N >/var/log/orizon-owl.log 2>&1 &
+    sleep 2
+    if [ -e /sys/class/net/awdl0 ]; then echo "awdl0 is up: AirDrop can be used"; else echo "awdl0 did not appear; see /var/log/orizon-owl.log (this adapter may not support monitor mode)"; exit 1; fi ;;
+  stop)   pkill -x owl 2>/dev/null || true; echo stopped ;;
+  status) if pgrep -x owl >/dev/null; then echo "running"; else echo "not running"; fi ;;
+  *) echo "usage: orizon-owl start IFACE | stop | status"; exit 2 ;;
+esac

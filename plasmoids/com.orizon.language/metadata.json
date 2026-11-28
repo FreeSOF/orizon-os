@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Keyboard layout / input language indicator and switcher for the taskbar",
+        "EnabledByDefault": true,
+        "Icon": "input-keyboard",
+        "Id": "com.orizon.language",
+        "License": "MIT",
+        "Name": "ORIZON Language",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

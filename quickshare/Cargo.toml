@@ -1,0 +1,24 @@
+[package]
+name = "orizon-quickshared"
+version = "0.1.0"
+edition = "2021"
+description = "ORIZON Quick Share service: Quick Share with Android phones over D-Bus (built on rqs_lib from RQuickShare)"
+license = "GPL-3.0-only"
+
+[dependencies]
+# the same open-source Quick Share library that RQuickShare is built on (GPL-3.0)
+rqs_lib = { git = "https://github.com/Martichou/rquickshare", tag = "v0.11.5" }
+anyhow = "1"
+futures-util = "0.3"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "signal"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+zbus = { version = "4.4", default-features = false, features = ["tokio"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
+strip = true

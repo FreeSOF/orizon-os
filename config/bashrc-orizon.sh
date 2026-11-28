@@ -1,5 +1,5 @@
 #!/bin/bash
-export ORIZON_VERSION="Beta 3"
+export ORIZON_VERSION="Beta 4"
 export ORIZON_BUILD="18-07-2026"
 export ORIZON_LINK="https://freesof.ru/orizon-os"
 export CLICOLOR=1
@@ -63,7 +63,7 @@ orizon() {
             ;;
         --theme)
             if [ -z "$2" ]; then
-                echo -e "${YELLOW}Usage:${NC} orizon --theme dark|light"
+                echo -e "${YELLOW}Usage:${NC} orizon --theme dark|light|twilight"
             else
                 bash /opt/orizon/scripts/apply-kde-theme.sh "$2"
             fi
@@ -85,6 +85,10 @@ orizon() {
                 " 2>/dev/null
                 echo -e "${GREEN}✓${NC} Wallpaper: $2"
             fi
+            ;;
+        --matrix)
+            # (an easter egg: not in --help)  same as just typing:  matrix
+            command matrix "${@:2}"
             ;;
         --help|-h|"")
             echo ""

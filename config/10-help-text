@@ -21,6 +21,6 @@
 #    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 printf "\n"
-printf " (Based on Ubuntu 24.04)\n"
+printf " (Based on Debian 12)\n"
 printf " * Site: https://freesof.ru/orizon-os\n"
 printf " * Support:  orizon@freesof.ru\n"

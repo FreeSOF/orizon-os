@@ -6,7 +6,14 @@
 # upgrades system packages — all while running inside a live Plasma
 # session, without needing a logout or getting stuck on needrestart
 # dialogs / active Plasma processes.
-[[ $EUID -ne 0 ]] && exec sudo "$0" "$@"
+# Not root: sudo if there is one, otherwise ask for the root password (a fresh Debian has no sudo)
+if [[ $EUID -ne 0 ]]; then
+    if command -v sudo >/dev/null 2>&1; then
+        exec sudo "$0" "$@"
+    fi
+    exec su -c "bash $(printf '%q ' "$0" "$@")"
+fi
+export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; CYAN='\033[0;36m'
 YELLOW='\033[1;33m'; NC='\033[0m'; BOLD='\033[1m'
@@ -32,9 +39,22 @@ if [ ! -f "$INSTALL_SCRIPT" ]; then
     exit 1
 fi
 
-REAL_USER="${SUDO_USER:-$(logname 2>/dev/null || echo "$USER")}"
+# The desktop user: ORIZON_USER, else $SUDO_USER, else the logged-in one, else the first normal account
+# (root started from "su -" has none of the first two)
+REAL_USER="${ORIZON_USER:-${SUDO_USER:-}}"
+[ -z "$REAL_USER" ] || [ "$REAL_USER" = root ] && REAL_USER="$(logname 2>/dev/null || true)"
+if [ -z "$REAL_USER" ] || [ "$REAL_USER" = root ]; then
+    REAL_USER="$(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ { print $1; exit }')"
+fi
+export ORIZON_USER="$REAL_USER"       # install-kde.sh (run below) uses the same user
+export ORIZON_UPDATING=1              # an UPDATE: the themes, icons, wallpaper and panel that users have are not touched
 
-CURRENT_VERSION="$(grep -oP '^VERSION_ID="\K[^"]+' /etc/os-release 2>/dev/null || echo "unknown")"
+# the ORIZON version is ORIZON_VERSION_ID (VERSION_ID is "Beta 4" too)
+orizon_version() {
+    grep -oP '^ORIZON_VERSION_ID="\K[^"]+' /etc/os-release 2>/dev/null \
+        || grep -oP '^VERSION_ID="\K[^"]+' /etc/os-release 2>/dev/null || echo "unknown"
+}
+CURRENT_VERSION="$(orizon_version)"
 log_step "Current version: ${BOLD}${CURRENT_VERSION}${NC}"
 
 # ── 1. Fully non-interactive apt/dpkg — nothing should prompt us ──────────
@@ -150,6 +170,9 @@ log_ok "System packages upgraded"
 # re-running it only refreshes what changed between versions instead of
 # breaking anything already in place.
 log_step "Re-applying ORIZON branding, theme and scripts..."
+# First the widgets and a restart of Plasma: the long installation below (apt, Bazaar, building the style) can take a while,
+# and the new start menus should not wait for it.
+[ -f "$ORIZON_DIR/fix-menus.sh" ] && bash "$ORIZON_DIR/fix-menus.sh" --quick || true
 bash "$INSTALL_SCRIPT"
 log_ok "ORIZON layer re-applied"
 
@@ -159,9 +182,20 @@ if id -u "$REAL_USER" >/dev/null 2>&1; then
     USER_RUNTIME_DIR="/run/user/$USER_ID"
     if [ -S "$USER_RUNTIME_DIR/bus" ]; then
         log_step "Reloading Plasma Shell to pick up the update..."
-        RUN_AS_USER=(sudo -u "$REAL_USER" \
-            XDG_RUNTIME_DIR="$USER_RUNTIME_DIR" \
-            DBUS_SESSION_BUS_ADDRESS="unix:path=$USER_RUNTIME_DIR/bus")
+        # plasmashell has to be started with the display of the running session: Wayland socket and/or X11 display
+        SESSION_ENV=(XDG_RUNTIME_DIR="$USER_RUNTIME_DIR" DBUS_SESSION_BUS_ADDRESS="unix:path=$USER_RUNTIME_DIR/bus")
+        WL_SOCK="$(cd "$USER_RUNTIME_DIR" 2>/dev/null && ls -1 wayland-* 2>/dev/null | grep -v '\.lock$' | head -1)"
+        if [ -n "$WL_SOCK" ]; then
+            SESSION_ENV+=(WAYLAND_DISPLAY="$WL_SOCK" XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland)
+            log_ok "Session: Wayland ($WL_SOCK)"
+        else
+            SESSION_ENV+=(XDG_SESSION_TYPE=x11)
+            log_ok "Session: X11"
+        fi
+        # XWayland / X11 display (applications that still use X11)
+        XSOCK="$(ls -1 /tmp/.X11-unix 2>/dev/null | grep -E '^X[0-9]+$' | head -1)"
+        [ -n "$XSOCK" ] && SESSION_ENV+=(DISPLAY=":${XSOCK#X}")
+        RUN_AS_USER=(sudo -u "$REAL_USER" "${SESSION_ENV[@]}")
 
         "${RUN_AS_USER[@]}" kbuildsycoca6 --noincremental 2>/dev/null || \
         "${RUN_AS_USER[@]}" kbuildsycoca5 --noincremental 2>/dev/null || true
@@ -170,11 +204,14 @@ if id -u "$REAL_USER" >/dev/null 2>&1; then
         "${RUN_AS_USER[@]}" rm -f ~/.cache/icon-cache.kcache 2>/dev/null || true
         "${RUN_AS_USER[@]}" rm -rf ~/.cache/plasma-svgelements-* 2>/dev/null || true
 
-        "${RUN_AS_USER[@]}" kquitapp5 plasmashell 2>/dev/null || \
-        "${RUN_AS_USER[@]}" kquitapp6 plasmashell 2>/dev/null || true
-        sleep 1
-        "${RUN_AS_USER[@]}" nohup plasmashell >/dev/null 2>&1 &
-        disown
+        # One tested way to restart the shell (orizon-restart-plasma): it takes the environment of the running session, makes sure
+        # the old shell is really gone, drops the QML cache, starts the new one, WATCHES that it stays up, and puts the default
+        # panel back if it does not. (The commands that were here started it blindly, with a thin environment.)
+        if [ -x /opt/orizon/scripts/orizon-restart-plasma.sh ]; then
+            "${RUN_AS_USER[@]}" bash /opt/orizon/scripts/orizon-restart-plasma.sh || log_warn "Plasma did not come back by itself: run  orizon-restart-plasma"
+        else
+            log_warn "orizon-restart-plasma is missing: log out and log in to see the update"
+        fi
         log_ok "Plasma Shell reloaded"
     fi
 fi
@@ -186,7 +223,7 @@ apt-get autoclean -qq
 log_ok "Done"
 
 # ── 8. Report the result ────────────────────────────────────────────────────
-NEW_VERSION="$(grep -oP '^VERSION_ID="\K[^"]+' /etc/os-release 2>/dev/null || echo "unknown")"
+NEW_VERSION="$(orizon_version)"
 
 echo ""
 if [ "$CURRENT_VERSION" != "$NEW_VERSION" ]; then

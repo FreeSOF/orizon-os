@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <group name="General">
+        <!-- Size of the menu in percent -->
+        <entry name="menuSize" type="Int"><default>100</default></entry>
+        <!-- Windows 10: the size dragged with the mouse, in px; 0 = the default one -->
+        <entry name="menuW" type="Int"><default>0</default></entry>
+        <entry name="menuH" type="Int"><default>0</default></entry>
+        <!-- An own background of the menu: colour (empty = the theme's) and transparency in percent -->
+        <entry name="customBg" type="Bool"><default>false</default></entry>
+        <entry name="bgColor" type="String"><default></default></entry>
+        <entry name="bgOpacity" type="Int"><default>100</default></entry>
+        <!-- Windows 10: colour (empty = the accent colour) and opacity of the tiles in percent -->
+        <entry name="tileColor" type="String"><default></default></entry>
+        <entry name="tileOpacity" type="Int"><default>35</default></entry>
+        <!-- Windows 10: pinned tiles in groups, JSON [{name, items: [{id|folder+ids, col, row}]}] -->
+        <entry name="tileGroups" type="String"><default>[]</default></entry>
+        <!-- Size of the start button icon in px (28 by default); 0 = automatic -->
+        <entry name="iconSize" type="Int"><default>28</default></entry>
+        <!-- Application list (Windows 10, compact 11): 0 = all applications A-Z (the default), 1 = by categories -->
+        <entry name="viewMode" type="Int"><default>0</default></entry>
+        <!-- Compact Windows 11: "All apps" as a list (0) or like in the big menu (1) -->
+        <!-- Compact Windows 11: true = "All apps" on the SAME page as the pinned apps (like the big menu), false = the old one: a page of its own -->
+        <entry name="allOnePage" type="Bool"><default>true</default></entry>
+        <entry name="allStyle" type="Int"><default>1</default></entry>
+        <!-- The "All" section of the big Windows 11 menu: 0 = grid, 1 = list, 2 = categories -->
+        <entry name="allView" type="Int"><default>0</default></entry>
+        <!-- Folders and Settings, in this order: home documents downloads music pictures videos desktop settings -->
+        <entry name="folders" type="String"><default>documents,downloads,pictures,videos,settings</default></entry>
+        <!-- Extra folders chosen by the user, JSON [{name, path}] -->
+        <entry name="customFolders" type="String"><default>[]</default></entry>
+        <!-- Buttons of the power menu: lock sleep hibernate shutdown restart logout -->
+        <entry name="power" type="String"><default>lock,sleep,shutdown,restart,logout</default></entry>
+        <!-- Pinned: JSON list of desktop file ids and folders {folder, ids} -->
+        <entry name="tiles" type="String"><default>[]</default></entry>
+        <!-- The pinned list gets a few common applications once, at the first start -->
+        <entry name="tilesSeeded" type="Bool"><default>false</default></entry>
+        <!-- Windows 10: the left column shows names -->
+        <entry name="railExpanded" type="Bool"><default>false</default></entry>
+        <!-- Recently started applications, JSON [{id, t}] -->
+        <entry name="recentApps" type="String"><default>[]</default></entry>
+        <!-- Icon file of the start button; empty = the ORIZON logo -->
+        <entry name="icon" type="String"><default></default></entry>
+    </group>
+</kcfg>

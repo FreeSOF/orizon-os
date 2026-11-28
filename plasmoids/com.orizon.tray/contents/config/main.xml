@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <group name="General">
+        <!-- Which items are shown in the tray -->
+        <entry name="showBluetooth" type="Bool"><default>true</default></entry>
+        <entry name="showNetwork" type="Bool"><default>true</default></entry>
+        <entry name="showVolume" type="Bool"><default>true</default></entry>
+        <entry name="showBattery" type="Bool"><default>true</default></entry>
+        <entry name="showUsb" type="Bool"><default>true</default></entry>
+        <!-- Quick Share: send files to Android phones nearby -->
+        <entry name="showQuickShare" type="Bool"><default>true</default></entry>
+        <!-- What the share window uses: quickshare (Android) or airdrop (iPhone, Mac) -->
+        <entry name="shareMode" type="String"><default>quickshare</default></entry>
+        <!-- Show the USB item only while a USB drive is plugged in -->
+        <entry name="autoHideUsb" type="Bool"><default>true</default></entry>
+        <!-- Hide the Bluetooth icon when the computer has no Bluetooth adapter -->
+        <entry name="autoHideBluetooth" type="Bool"><default>true</default></entry>
+        <!-- Icon size in px; 0 = automatic (follows the panel height) -->
+        <entry name="iconSize" type="Int"><default>0</default></entry>
+        <!-- Gap between the items, px -->
+        <entry name="itemSpacing" type="Int"><default>2</default></entry>
+    </group>
+</kcfg>

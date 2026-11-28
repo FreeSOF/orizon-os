@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Compact two-line taskbar clock with a calendar flyout",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-time",
+        "Id": "com.orizon.clock",
+        "License": "MIT",
+        "Name": "ORIZON Clock",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

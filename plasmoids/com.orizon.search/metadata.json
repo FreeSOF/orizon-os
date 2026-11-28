@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Search button for the taskbar: icon, icon with label, or search box. Windows 11 / Windows 10 look",
+        "EnabledByDefault": true,
+        "Icon": "edit-find",
+        "Id": "com.orizon.search",
+        "License": "MIT",
+        "Name": "ORIZON Search",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

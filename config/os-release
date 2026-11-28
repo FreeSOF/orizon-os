@@ -1,9 +1,8 @@
 NAME="Orizon OS"
-VERSION="Beta 3"
-ID=ubuntu
-ID_LIKE=debian
-PRETTY_NAME="ORIZON Linux Beta 3"
-VERSION_ID="B3"
+VERSION="Beta 4"
+ID=debian
+PRETTY_NAME="Orizon OS Beta 4"
+VERSION_ID="Beta 4"
+VERSION_CODENAME=bookworm
 HOME_URL="https://freesof.ru/orizon-os"
-VERSION_CODENAME=noble
-UBUNTU_CODENAME=noble
+ORIZON_VERSION_ID="Beta 4"

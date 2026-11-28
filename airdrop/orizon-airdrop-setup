@@ -1,0 +1,42 @@
+#!/bin/bash
+# orizon-airdrop-setup — installs what AirDrop needs (root): the AirDrop client and OWL (AWDL), built from source
+#   --client-only   just the client (what the system installer does; nothing is compiled)
+# Needs a network (PyPI and GitHub). Every step says what it does; on a failure the reason is printed.
+[ "$(id -u)" = 0 ] || { echo "Run as root: orizon-asroot orizon-airdrop-setup"; exit 1; }
+export DEBIAN_FRONTEND=noninteractive PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+ONLY=false; [ "${1:-}" = "--client-only" ] && ONLY=true
+APT=(apt-get -y -o DPkg::Lock::Timeout=600 -o Acquire::Retries=3 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+fail() { echo; echo "AirDrop setup FAILED: $*" >&2; exit 1; }
+
+# the libraries have different names on Debian 12 (libarchive13, libssl3) and on newer systems (…t64)
+pick() { for p in "$@"; do apt-cache policy "$p" 2>/dev/null | awk '/Candidate:/ { found = 1; ok = ($2 != "(none)" && $2 != "") } END { exit !(found && ok) }' && { echo "$p"; return; }; done; }
+
+echo "== AirDrop client =="
+"${APT[@]}" -qq update >/dev/null 2>&1 || true
+dpkg --configure -a >/dev/null 2>&1 || true
+PKGS="python3 python3-venv python3-pip ca-certificates $(pick libarchive13t64 libarchive13) $(pick libssl3t64 libssl3)"
+"${APT[@]}" install $PKGS 2>&1 | tail -3
+python3 -m venv /opt/orizon-airdrop 2>&1 | tail -3
+[ -x /opt/orizon-airdrop/bin/pip ] || fail "python3-venv is not working (try: apt-get install python3-venv)"
+PIP=(/opt/orizon-airdrop/bin/pip --disable-pip-version-check --retries 5 --timeout 60)
+"${PIP[@]}" install -q --upgrade pip 2>&1 | tail -3
+"${PIP[@]}" install -q opendrop "setuptools<81" 2>&1 | tail -5
+[ -x /opt/orizon-airdrop/bin/opendrop ] || fail "the AirDrop client (OpenDrop) could not be installed from PyPI: is the network on?"
+echo "client: ok"
+[ "$ONLY" = true ] && exit 0
+
+echo "== OWL (AWDL) =="
+"${APT[@]}" install git cmake build-essential pkg-config libpcap-dev libev-dev libnl-3-dev libnl-genl-3-dev libnl-route-3-dev 2>&1 | tail -3
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+git clone --depth 1 --recursive https://github.com/seemoo-lab/owl.git "$tmp/owl" 2>&1 | tail -3
+[ -f "$tmp/owl/CMakeLists.txt" ] || fail "OWL could not be downloaded from GitHub: is the network on?"
+mkdir -p "$tmp/owl/build"
+# only the "owl" program is built: OWL's own tests (the bundled googletest) do not compile with a modern gcc
+# (-Werror) and are not needed. The program is made in build/daemon/owl.
+( cd "$tmp/owl/build" && cmake -DCMAKE_BUILD_TYPE=Release .. >/dev/null && make -j"$(nproc)" owl 2>&1 | tail -5 ) || true
+OWL_BIN="$(find "$tmp/owl/build" -name owl -type f -perm -u+x 2>/dev/null | head -1)"
+[ -n "$OWL_BIN" ] || fail "OWL did not compile (see the lines above)"
+install -m 755 "$OWL_BIN" /usr/local/bin/owl
+echo "OWL: ok"
+echo; echo "Done. Open the AirDrop page of the tray: it shows which adapter can be used."

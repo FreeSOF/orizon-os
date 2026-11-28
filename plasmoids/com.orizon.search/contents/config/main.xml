@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <group name="General">
+        <!-- 0 = icon only, 1 = icon + label, 2 = search box -->
+        <entry name="displayMode" type="Int"><default>0</default></entry>
+        <!-- 0 = Windows 11, 1 = Windows 10 -->
+        <entry name="design" type="Int"><default>0</default></entry>
+        <!-- Own text instead of "Search" / "Type here to search"; empty = automatic -->
+        <entry name="customLabel" type="String"><default></default></entry>
+        <!-- Icon size in px; 0 = automatic (follows the panel thickness) -->
+        <entry name="iconSize" type="Int"><default>28</default></entry>
+        <!-- Web search engine id: google yandex yahoo ecosia ddg mailru perplexity bing yep brave qwant -->
+        <entry name="engine" type="String"><default>google</default></entry>
+        <!-- Look for files too -->
+        <entry name="searchFiles" type="Bool"><default>true</default></entry>
+        <!-- Recently opened results, JSON -->
+        <entry name="recent" type="String"><default>[]</default></entry>
+        <!-- Width of the search box in px -->
+        <entry name="fieldWidth" type="Int"><default>190</default></entry>
+    </group>
+</kcfg>

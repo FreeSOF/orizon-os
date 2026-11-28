@@ -1,0 +1,27 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "Application Launcher",
+        "Description": "Start menu in the style of Windows 10: application list, tiles that can be moved and put in folders, your folders and power buttons",
+        "EnabledByDefault": true,
+        "Icon": "start-here-kde",
+        "Id": "com.orizon.startmenu",
+        "License": "MIT",
+        "Name": "ORIZON Start — Windows 10",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "2.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}

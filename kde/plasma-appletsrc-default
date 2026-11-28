@@ -20,18 +20,22 @@ plugin=org.kde.panel
 wallpaperplugin=org.kde.image
 
 [Containments][2][General]
+AppletOrder=3;4;5;6;7;8;9;10;11;12;13
 height=44
 
 [Containments][2][Applets][3]
 immutability=1
-plugin=org.kde.plasma.kickoff
+plugin=com.orizon.startmenu
 
-[Containments][2][Applets][3][Configuration][General]
-icon=/usr/share/pixmaps/orizon/orizon-logo-black.png
+[Containments][2][Applets][3][Shortcuts]
+global=Alt+F1
 
 [Containments][2][Applets][4]
 immutability=1
-plugin=org.kde.plasma.marginsseparator
+plugin=com.orizon.search
+
+[Containments][2][Applets][4][Shortcuts]
+global=Meta+S
 
 [Containments][2][Applets][5]
 immutability=1
@@ -47,19 +51,31 @@ plugin=org.kde.plasma.marginsseparator
 
 [Containments][2][Applets][7]
 immutability=1
-plugin=org.kde.plasma.systemtray
+plugin=com.orizon.weather
 
 [Containments][2][Applets][8]
 immutability=1
-plugin=org.kde.plasma.digitalclock
-
-[Containments][2][Applets][8][Configuration][Appearance]
-showDate=true
-dateFormat=shortDate
+plugin=com.orizon.apptray
 
 [Containments][2][Applets][9]
 immutability=1
-plugin=org.kde.plasma.showdesktop
+plugin=com.orizon.language
+
+[Containments][2][Applets][10]
+immutability=1
+plugin=com.orizon.tray
+
+[Containments][2][Applets][11]
+immutability=1
+plugin=com.orizon.clock
+
+[Containments][2][Applets][12]
+immutability=1
+plugin=com.orizon.notifications
+
+[Containments][2][Applets][13]
+immutability=1
+plugin=com.orizon.showdesktop
 
 [ScreenMapping]
 itemsOnDisabledScreens=

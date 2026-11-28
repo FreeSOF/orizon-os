@@ -1,0 +1,4 @@
+The files in this folder are adapted from the KDE Plasma 5.27 applet "org.kde.plasma.notifications"
+(Copyright Kai Uwe Broulik and the KDE contributors), licensed GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL.
+Changes: hosted by the standalone ORIZON Notifications widget instead of the KDE system tray (NotificationsHost.qml replaces main.qml;
+CompactRepresentation.qml is not used), translations keep the original gettext domain.

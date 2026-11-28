@@ -1,0 +1,19 @@
+[Icon Theme]
+Name=ORIZON Dark
+Comment=ORIZON action icons on top of ePapirus (menus, toolbars, buttons)
+Inherits=ePapirus-Dark,Papirus-Dark,breeze-dark,hicolor
+Directories=actions,places
+
+[actions]
+Size=24
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Actions
+
+[places]
+Size=64
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Places

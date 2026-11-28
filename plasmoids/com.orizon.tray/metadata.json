@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "System icons for the taskbar: network, sound, Bluetooth, battery and input language",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-network",
+        "Id": "com.orizon.tray",
+        "License": "GPL-2.0-or-later",
+        "Name": "ORIZON System Tray",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

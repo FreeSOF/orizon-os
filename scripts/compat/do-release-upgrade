@@ -1,0 +1,14 @@
+#!/bin/bash
+# do-release-upgrade does not exist in Debian: this tells what to do instead (ORIZON is built for Debian 12).
+cat << 'EOF'
+Debian has no do-release-upgrade.
+
+  Updates inside Debian 12 (this is what you normally want):
+      sudo apt update && sudo apt full-upgrade
+      (or just:  update   — the ORIZON command, or  orizon --update)
+
+  This edition of ORIZON is made for Debian 12 "bookworm" with KDE Plasma 5.27.
+  A move to a newer Debian release is a manual job, described in the release notes:
+      https://www.debian.org/releases/stable/release-notes/
+EOF
+exit 0

@@ -23,6 +23,8 @@ import QtQuick.Controls 2.15
 
 ColumnLayout {
     spacing: 2
+    // scale factor from Main.qml (1.0 = 1920x1080 design)
+    property real s: 1
 
         FontLoader {
         id: clockfont
@@ -36,19 +38,20 @@ ColumnLayout {
         opacity: 1
         style: softwareRendering ? Text.Outline : Text.Normal
         styleColor: softwareRendering ? "black" : "transparent" //no outline, doesn't matter
-        font.pointSize: 100
+        font.pointSize: Math.max(24, 100 * s)
         font.bold: true
         Layout.alignment: Qt.AlignHCenter
         font.family: clockfont.name
 
     }
     Label {
+        objectName: "dateLabel"
         text: Qt.formatDateTime(currentTime, "dddd, d MMMM")
         color: "white"
         opacity: 1
         style: softwareRendering ? Text.Outline : Text.Normal
         styleColor: softwareRendering ? "black" : "transparent" //no outline, doesn't matter
-        font.pointSize: 20
+        font.pointSize: Math.max(11, 20 * s)
         font.weight: Font.DemiBold
         font.capitalization: Font.Capitalize
         Layout.alignment: Qt.AlignHCenter

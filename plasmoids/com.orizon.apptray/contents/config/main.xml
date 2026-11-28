@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <group name="General">
+        <!-- Applications pinned to the panel: StatusNotifier ids, comma-separated -->
+        <entry name="pinnedIds" type="String"><default></default></entry>
+        <!-- Icon size on the panel in px; 0 = automatic -->
+        <entry name="panelIconSize" type="Int"><default>0</default></entry>
+        <!-- Icon size in the popup in px -->
+        <entry name="popupIconSize" type="Int"><default>28</default></entry>
+        <!-- Columns in the popup grid -->
+        <entry name="popupColumns" type="Int"><default>5</default></entry>
+        <!-- Gap between the icons on the panel, px -->
+        <entry name="itemSpacing" type="Int"><default>2</default></entry>
+        <!-- Applications asking for attention are shown on the panel until handled -->
+        <entry name="attentionOnPanel" type="Bool"><default>true</default></entry>
+        <!-- Also list applications that are idle ("passive") — Windows lists every icon -->
+        <entry name="showPassive" type="Bool"><default>true</default></entry>
+        <!-- Applications set to "only show notifications": hidden until they need attention -->
+        <entry name="onlyNotifIds" type="String"><default></default></entry>
+        <!-- Every application that ever had a tray icon, as JSON [{id, name, icon}] (the settings list) -->
+        <entry name="knownApps" type="String"><default>[]</default></entry>
+    </group>
+</kcfg>

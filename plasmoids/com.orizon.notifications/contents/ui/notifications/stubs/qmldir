@@ -1,0 +1,8 @@
+singleton DragHelper 1.0 DragHelper.qml
+singleton InputDisabler 1.0 InputDisabler.qml
+FileInfo 1.0 FileInfo.qml
+FileMenu 1.0 FileMenu.qml
+GlobalShortcuts 1.0 GlobalShortcuts.qml
+JobAggregator 1.0 JobAggregator.qml
+TextEditClickHandler 1.0 TextEditClickHandler.qml
+Thumbnailer 1.0 Thumbnailer.qml

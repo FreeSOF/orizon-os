@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "Online Services",
+        "Description": "Taskbar weather widget with a 7-day forecast flyout",
+        "EnabledByDefault": true,
+        "Icon": "weather-few-clouds",
+        "Id": "com.orizon.weather",
+        "License": "MIT",
+        "Name": "ORIZON Weather",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

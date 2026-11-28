@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Notification centre as a separate taskbar widget: bell with unread counter, history, do not disturb, popups",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-notification",
+        "Id": "com.orizon.notifications",
+        "License": "MIT",
+        "Name": "ORIZON Notifications",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

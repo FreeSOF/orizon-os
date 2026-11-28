@@ -1,0 +1,2 @@
+module StubPlasmoid
+singleton PlasmoidStub 1.0 PlasmoidStub.qml

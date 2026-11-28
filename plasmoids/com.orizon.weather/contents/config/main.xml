@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <group name="General">
+        <!-- City name; empty = detect the location automatically by IP -->
+        <entry name="city" type="String">
+            <default></default>
+        </entry>
+        <!-- 0 = Celsius, 1 = Fahrenheit -->
+        <entry name="units" type="Int">
+            <default>0</default>
+        </entry>
+        <!-- Refresh interval, minutes -->
+        <entry name="updateMinutes" type="Int">
+            <default>5</default>
+        </entry>
+        <!-- Text size in px; 0 = automatic (follows the panel height) -->
+        <entry name="fontSize" type="Int">
+            <default>0</default>
+        </entry>
+        <!-- Icon size on the panel in px; 0 = automatic (follows the panel height) -->
+        <entry name="iconSize" type="Int">
+            <default>0</default>
+        </entry>
+        <!-- Font family; empty = system default -->
+        <entry name="fontFamily" type="String">
+            <default></default>
+        </entry>
+        <entry name="fontBold" type="Bool">
+            <default>false</default>
+        </entry>
+        <!-- Show the condition text under the temperature -->
+        <entry name="showCondition" type="Bool">
+            <default>true</default>
+        </entry>
+    </group>
+</kcfg>

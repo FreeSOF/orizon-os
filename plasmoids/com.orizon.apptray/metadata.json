@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Tray for background applications: overflow popup, pin applications to the panel and back",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-tray",
+        "Id": "com.orizon.apptray",
+        "License": "MIT",
+        "Name": "ORIZON App Tray",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+# orizon-asroot COMMAND [ARGS...] — runs a command as root with a graphical password window.
+# AirDrop needs it (installing the components, giving the Wi-Fi adapter to AWDL). It works WITHOUT polkit/pkexec:
+#   1. already root                     -> runs the command
+#   2. pkexec + a polkit agent running  -> pkexec (the usual KDE window)
+#   3. otherwise                        -> sudo, with the password asked in a window (kdialog / zenity)
+[ "$(id -u)" = 0 ] && exec "$@"
+if command -v pkexec >/dev/null 2>&1 && pgrep -f 'polkit-kde-authentication-agent|polkit-kde-agent|polkit-gnome-authentication-agent|lxpolkit' >/dev/null 2>&1; then
+    exec pkexec "$@"
+fi
+if command -v sudo >/dev/null 2>&1; then
+    export SUDO_ASKPASS=/usr/local/bin/orizon-askpass
+    exec sudo -A -- "$@"
+fi
+echo "orizon-asroot: neither pkexec nor sudo is available" >&2
+exit 127

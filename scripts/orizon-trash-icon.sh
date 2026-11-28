@@ -17,21 +17,28 @@
 SRC="${1:-/opt/orizon/branding}"
 SET="$SRC/orizon-trash-icons"
 FALLBACK="$SRC/orizon-trashbin.png"
+FALLBACK_FULL="$SRC/orizon-trashbin-full.png"
 SIZES="16 22 24 32 48 64 128 256"
 THEMES="ePapirus ePapirus-Dark Papirus Papirus-Dark Papirus-Light hicolor"
 
 [ "$(id -u)" -eq 0 ] || { echo "run as root" >&2; exit 1; }
 [ -d "$SET" ] || [ -f "$FALLBACK" ] || { echo "no trash icons in $SRC" >&2; exit 1; }
 
-# best source PNG for a wanted pixel size
+# best source PNG for a wanted pixel size; $2 = "empty" (default) or "full".
+# If the full-bin set is missing (older branding folder) the empty one is used.
 pick() {
-    local want="$1" best="" bestd=99999 s d
+    local want="$1" kind="${2:-empty}" best="" bestd=99999 s d
     for s in $SIZES; do
-        [ -f "$SET/trash-empty-$s.png" ] || continue
+        [ -f "$SET/trash-$kind-$s.png" ] || continue
         d=$(( s > want ? s - want : want - s ))
-        if [ "$d" -lt "$bestd" ]; then bestd=$d; best="$SET/trash-empty-$s.png"; fi
+        if [ "$d" -lt "$bestd" ]; then bestd=$d; best="$SET/trash-$kind-$s.png"; fi
     done
-    [ -n "$best" ] && echo "$best" || echo "$FALLBACK"
+    if [ -n "$best" ]; then echo "$best"; return; fi
+    if [ "$kind" = "full" ]; then
+        if [ -f "$FALLBACK_FULL" ]; then echo "$FALLBACK_FULL"; return; fi
+        pick "$want" empty; return
+    fi
+    echo "$FALLBACK"
 }
 
 # size (px) of an icon dir like .../48x48/places or .../16x16@2x/places
@@ -44,9 +51,10 @@ dir_px() {
 }
 
 replace_icon() {   # dir name
-    local dir="$1" name="$2" px src
+    local dir="$1" name="$2" px src kind=empty
+    [ "$name" = "user-trash-full" ] && kind=full
     px=$(dir_px "$dir/")
-    src=$(pick "$px")
+    src=$(pick "$px" "$kind")
     [ -f "$src" ] || return 0
     rm -f "$dir/$name".svg "$dir/$name".svgz "$dir/$name".png "$dir/$name".xpm
     install -m644 "$src" "$dir/$name.png"

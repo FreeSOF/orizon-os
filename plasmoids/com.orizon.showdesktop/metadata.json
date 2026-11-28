@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Description": "Thin strip at the edge of the taskbar that shows the desktop",
+        "EnabledByDefault": true,
+        "Icon": "user-desktop",
+        "Id": "com.orizon.showdesktop",
+        "License": "MIT",
+        "Name": "ORIZON Show Desktop",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "1.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

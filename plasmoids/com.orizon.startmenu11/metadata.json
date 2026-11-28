@@ -1,0 +1,27 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "ORIZON"
+            }
+        ],
+        "Category": "Application Launcher",
+        "Description": "Big Windows 11 start menu: pinned apps, recent items and all applications on one page",
+        "EnabledByDefault": true,
+        "Icon": "start-here-kde",
+        "Id": "com.orizon.startmenu11",
+        "License": "MIT",
+        "Name": "ORIZON Start — Windows 11",
+        "ServiceTypes": [
+            "Plasma/Applet"
+        ],
+        "Version": "2.0",
+        "Website": "https://freesof.ru/orizon-os"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.launchermenu"
+    ]
+}
